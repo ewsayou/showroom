@@ -1,0 +1,436 @@
+/* ============================================================
+   Gallery — A photography exhibition space
+   Palette: Paper / Ink / Stone / Line / Signal (darkroom red)
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400&display=swap');
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --paper:  #FAF8F5;
+  --ink:    #1A1A1A;
+  --stone:  #9E9D9A;
+  --line:   #EBE8E3;
+  --signal: #D4452F;
+  --radius: 4px;
+  --gap:    20px;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- Header ---- */
+
+.header {
+  padding: 32px 40px 20px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  max-width: 1500px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.logo {
+  font-family: "Cormorant Garamond", "Times New Roman", serif;
+  font-size: 2rem;
+  font-weight: 500;
+  font-style: italic;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.nav {
+  display: flex;
+  gap: 2px;
+}
+
+.filter-btn {
+  border: none;
+  background: transparent;
+  color: var(--stone);
+  font-family: "DM Mono", "SF Mono", "Cascadia Code", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  cursor: pointer;
+  transition: color 0.2s;
+  border-radius: 2px;
+}
+
+.filter-btn:hover {
+  color: var(--ink);
+}
+
+.filter-btn.active {
+  color: var(--ink);
+  background: var(--line);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+}
+
+.upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.8rem;
+  padding: 7px 16px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.upload-btn:hover {
+  border-color: var(--stone);
+  background: rgba(0,0,0,0.02);
+}
+
+.upload-btn svg {
+  flex-shrink: 0;
+  color: var(--stone);
+}
+
+/* ---- Gallery wall ---- */
+
+.gallery {
+  flex: 1;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 8px 28px 48px;
+  columns: 4;
+  column-gap: var(--gap);
+  width: 100%;
+}
+
+.gallery.drag-over {
+  outline: 2px dashed var(--stone);
+  outline-offset: 8px;
+  border-radius: 2px;
+  background: rgba(0,0,0,0.01);
+}
+
+.gallery-card {
+  break-inside: avoid;
+  margin-bottom: var(--gap);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #fff;
+  cursor: pointer;
+  position: relative;
+  isolation: isolate;
+  transition: box-shadow 0.35s ease;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.gallery-card:hover {
+  box-shadow: 0 6px 28px rgba(0,0,0,0.10);
+}
+
+/* Print mount — the signature hover effect */
+.gallery-card::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid transparent;
+  border-radius: 1px;
+  transition: border-color 0.35s ease, inset 0.35s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.gallery-card:hover::after {
+  border-color: rgba(0,0,0,0.10);
+  inset: 10px;
+}
+
+.gallery-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.gallery-card:hover img {
+  transform: scale(1.03);
+}
+
+/* Card label — gallery placard style */
+.card-label {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  z-index: 2;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  pointer-events: none;
+}
+
+.gallery-card:hover .card-label {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.card-title {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 0.95rem;
+  font-style: italic;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+  line-height: 1.3;
+}
+
+.card-category {
+  font-family: "DM Mono", monospace;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.75);
+  text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  margin-top: 2px;
+}
+
+/* Delete button */
+.card-delete {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0,0,0,0.45);
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.25s, transform 0.25s, background 0.2s;
+}
+
+.gallery-card:hover .card-delete {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.card-delete:hover {
+  background: var(--signal);
+}
+
+/* ---- Lightbox ---- */
+
+.lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(10,10,10,0.96);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  animation: fadeIn 0.25s ease;
+}
+
+.lightbox.active {
+  display: flex;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.lightbox-img {
+  max-width: 92vw;
+  max-height: 82vh;
+  object-fit: contain;
+  border-radius: 2px;
+  box-shadow: 0 2px 40px rgba(0,0,0,0.4);
+}
+
+.lightbox-caption {
+  color: var(--stone);
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  margin-top: 16px;
+  max-width: 600px;
+  text-align: center;
+}
+
+.lightbox-close,
+.lightbox-prev,
+.lightbox-next {
+  position: fixed;
+  color: rgba(255,255,255,0.55);
+  cursor: pointer;
+  transition: color 0.2s;
+  user-select: none;
+  z-index: 1001;
+  line-height: 1;
+}
+
+.lightbox-close:hover,
+.lightbox-prev:hover,
+.lightbox-next:hover {
+  color: #fff;
+}
+
+.lightbox-close {
+  top: 24px;
+  right: 32px;
+  font-size: 2rem;
+}
+
+.lightbox-prev {
+  top: 50%;
+  left: 28px;
+  transform: translateY(-50%);
+  font-size: 2.6rem;
+}
+
+.lightbox-next {
+  top: 50%;
+  right: 28px;
+  transform: translateY(-50%);
+  font-size: 2.6rem;
+}
+
+/* ---- Toast ---- */
+
+.toast {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.82rem;
+  padding: 10px 28px;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 2000;
+  transition: transform 0.35s cubic-bezier(0.25, 0.1, 0.25, 1), opacity 0.35s ease;
+  opacity: 0;
+  white-space: nowrap;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* ---- Empty state ---- */
+
+.gallery-empty {
+  columns: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  color: var(--stone);
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: 1.1rem;
+}
+
+/* ---- Footer ---- */
+
+.footer {
+  border-top: 1px solid var(--line);
+  padding: 24px 40px;
+  text-align: center;
+  color: var(--stone);
+  font-size: 0.72rem;
+  font-family: "DM Mono", monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ---- Responsive ---- */
+
+@media (max-width: 1100px) {
+  .gallery { columns: 3; }
+}
+
+@media (max-width: 768px) {
+  .header {
+    padding: 24px 24px 16px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .nav {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .gallery {
+    columns: 2;
+    padding: 4px 16px 36px;
+  }
+  .upload-btn span { display: none; }
+  .upload-btn { padding: 7px 12px; }
+  .lightbox-prev { left: 12px; font-size: 2rem; }
+  .lightbox-next { right: 12px; font-size: 2rem; }
+  .lightbox-close { right: 16px; font-size: 1.6rem; }
+}
+
+@media (max-width: 480px) {
+  .gallery {
+    columns: 1;
+    padding: 4px 12px 28px;
+  }
+  .logo { font-size: 1.6rem; }
+  .header { padding: 20px 16px 12px; }
+  .filter-btn { padding: 4px 8px; font-size: 0.68rem; }
+}
+
+/* ---- Reduced motion ---- */
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-card img,
+  .gallery-card::after,
+  .card-label,
+  .card-delete {
+    transition: none;
+  }
+  .lightbox {
+    animation: none;
+  }
+  .gallery-card:hover img {
+    transform: none;
+  }
+}
